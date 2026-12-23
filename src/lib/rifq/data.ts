@@ -1,5 +1,6 @@
 // Illustrative starter records. Verify every detail on site before relying on it.
 import type { Cat, Crit, CritVal, District, Obstacle, Place, Post, Report, Status } from "./types";
+import { CASABLANCA_SEED_PLACES } from "./casablanca";
 
 export const CRITS: Crit[] = [
   "entrance",
@@ -289,23 +290,26 @@ const ROWS: Row[] = [
 ];
 
 export function seedPlaces(): Place[] {
-  return ROWS.map((row, i) => {
-    const [name, cat, district, lat, lng, , verifiedAt, code, door, note, address] = row;
-    return {
-      id: `p${i + 1}`,
-      name,
-      cat,
-      district,
-      address,
-      lat,
-      lng,
-      status: "to_confirm" as const,
-      verifiedAt,
-      criteria: crit(code),
-      note,
-      ...(door > 0 ? { doorWidthCm: door } : {}),
-    };
-  });
+  return [
+    ...ROWS.map((row, i) => {
+      const [name, cat, district, lat, lng, , verifiedAt, code, door, note, address] = row;
+      return {
+        id: `p${i + 1}`,
+        name,
+        cat,
+        district,
+        address,
+        lat,
+        lng,
+        status: "to_confirm" as const,
+        verifiedAt,
+        criteria: crit(code),
+        note,
+        ...(door > 0 ? { doorWidthCm: door } : {}),
+      };
+    }),
+    ...CASABLANCA_SEED_PLACES,
+  ];
 }
 
 export function seedReports(): Report[] {

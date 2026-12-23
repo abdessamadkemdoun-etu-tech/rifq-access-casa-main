@@ -6,6 +6,17 @@ export type Crit =
   "entrance" | "ramp" | "elevator" | "toilets" | "parking" | "circulation" | "welcome";
 export type CritVal = "yes" | "no" | "unknown";
 export type Mobility = "wheelchair" | "walking" | "stroller" | "other";
+export type PlaceExploreCategory =
+  "health" | "parks" | "transit" | "food" | "culture" | "admin" | "shopping" | "hotels" | "mosques";
+export type PlaceFeature =
+  | "place_highlight_hassan"
+  | "place_highlight_corniche"
+  | "place_highlight_league"
+  | "place_highlight_sindibad"
+  | "place_highlight_zoo"
+  | "place_highlight_forest"
+  | "place_highlight_habous"
+  | "place_highlight_medina";
 export type Obstacle = "ramp" | "elevator" | "sidewalk" | "works" | "entrance" | "equipment";
 export type ServiceId = "sign" | "family" | "care" | "health" | "transport";
 export type TextScale = 100 | 115 | 130 | 150 | 200;
@@ -14,15 +25,24 @@ export interface Place {
   id: string;
   name: string;
   cat: Cat;
-  district: District;
+  district?: District;
   address: string;
-  lat: number;
-  lng: number;
+  lat?: number;
+  lng?: number;
   status: Status;
-  verifiedAt: string;
+  verifiedAt?: string;
   doorWidthCm?: number;
   criteria: Record<Crit, CritVal>;
   note: 1 | 2 | 3 | 4 | 5 | 6;
+  discoverCategory?: PlaceExploreCategory;
+  accessibilityNote?:
+    | "place_access_confirm"
+    | "place_access_partial"
+    | "place_access_caution"
+    | "place_access_closed";
+  featureKey?: PlaceFeature;
+  source?: "seed" | "osm";
+  reportLabel?: string;
 }
 
 export interface Report {

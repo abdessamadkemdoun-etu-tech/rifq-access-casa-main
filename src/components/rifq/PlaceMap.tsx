@@ -80,6 +80,7 @@ export default function PlaceMap({
     if (!ready || !L || !group) return;
     group.clearLayers();
     for (const p of places) {
+      if (p.lat === undefined || p.lng === undefined) continue;
       const label = `${p.name} — ${t(`st_${p.status}`)}`;
       const marker = L.marker([p.lat, p.lng], {
         icon: L.divIcon({

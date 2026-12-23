@@ -15,6 +15,7 @@ import { Route as AccessibilityRouteImport } from './routes/accessibility'
 import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as BookingsRouteImport } from './routes/bookings'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as EventsRouteImport } from './routes/events'
 import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as MapRouteImport } from './routes/map'
@@ -54,6 +55,11 @@ const BookingsRoute = BookingsRouteImport.update({
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsRoute = EventsRouteImport.update({
+  id: '/events',
+  path: '/events',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FavoritesRoute = FavoritesRouteImport.update({
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/assistant': typeof AssistantRoute
   '/bookings': typeof BookingsRoute
   '/dashboard': typeof DashboardRoute
+  '/events': typeof EventsRoute
   '/favorites': typeof FavoritesRoute
   '/help': typeof HelpRoute
   '/map': typeof MapRoute
@@ -132,6 +139,7 @@ export interface FileRoutesByTo {
   '/assistant': typeof AssistantRoute
   '/bookings': typeof BookingsRoute
   '/dashboard': typeof DashboardRoute
+  '/events': typeof EventsRoute
   '/favorites': typeof FavoritesRoute
   '/help': typeof HelpRoute
   '/map': typeof MapRoute
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   '/assistant': typeof AssistantRoute
   '/bookings': typeof BookingsRoute
   '/dashboard': typeof DashboardRoute
+  '/events': typeof EventsRoute
   '/favorites': typeof FavoritesRoute
   '/help': typeof HelpRoute
   '/map': typeof MapRoute
@@ -171,6 +180,7 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/bookings'
     | '/dashboard'
+    | '/events'
     | '/favorites'
     | '/help'
     | '/map'
@@ -189,6 +199,7 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/bookings'
     | '/dashboard'
+    | '/events'
     | '/favorites'
     | '/help'
     | '/map'
@@ -207,6 +218,7 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/bookings'
     | '/dashboard'
+    | '/events'
     | '/favorites'
     | '/help'
     | '/map'
@@ -226,6 +238,7 @@ export interface RootRouteChildren {
   AssistantRoute: typeof AssistantRoute
   BookingsRoute: typeof BookingsRoute
   DashboardRoute: typeof DashboardRoute
+  EventsRoute: typeof EventsRoute
   FavoritesRoute: typeof FavoritesRoute
   HelpRoute: typeof HelpRoute
   MapRoute: typeof MapRoute
@@ -280,6 +293,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events': {
+      id: '/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof EventsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/favorites': {
@@ -362,6 +382,7 @@ const rootRouteChildren: RootRouteChildren = {
   AssistantRoute: AssistantRoute,
   BookingsRoute: BookingsRoute,
   DashboardRoute: DashboardRoute,
+  EventsRoute: EventsRoute,
   FavoritesRoute: FavoritesRoute,
   HelpRoute: HelpRoute,
   MapRoute: MapRoute,

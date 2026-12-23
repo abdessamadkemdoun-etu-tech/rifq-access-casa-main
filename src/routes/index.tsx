@@ -9,12 +9,13 @@ import {
   Sparkles,
   UserRound,
 } from "lucide-react";
-import { Suspense, lazy, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 
 import { PageSkeleton } from "@/components/rifq/PageSkeleton";
 import { StatusBadge } from "@/components/rifq/place-bits";
 import { Btn, Segmented } from "@/components/rifq/ui";
 import { SERVICES } from "@/components/rifq/service-meta";
+import { EVENTS, getEventDateLabel, getEventStatus } from "@/lib/rifq/events";
 import { useT } from "@/lib/rifq/i18n";
 import { seo } from "@/lib/rifq/seo";
 import { useDb } from "@/lib/rifq/store";
@@ -101,12 +102,32 @@ function Home() {
   const service = SERVICES.find((item) => item.id === view);
   const place = places.find((item) => item.id === placeId);
   const [feed, setFeed] = useState<"all" | "places" | "services" | "activity">("all");
+  const [eventDate, setEventDate] = useState(() => new Date());
   const carousel = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const current = new Date();
+    const nextMidnight = new Date(
+      current.getFullYear(),
+      current.getMonth(),
+      current.getDate() + 1,
+      0,
+      0,
+      1,
+    ).getTime();
+    const timer = window.setTimeout(
+      () => setEventDate(new Date()),
+      nextMidnight - current.getTime(),
+    );
+    return () => window.clearTimeout(timer);
+  }, [eventDate]);
 
   const verified = useMemo(() => places.filter((item) => item.status === "verified"), [places]);
   const recentChecks = useMemo(() => {
     const cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000;
-    return verified.filter((item) => Date.parse(item.verifiedAt) >= cutoff).length;
+    return verified.filter(
+      (item) => item.verifiedAt !== undefined && Date.parse(item.verifiedAt) >= cutoff,
+    ).length;
   }, [verified]);
   const activeBookings = useMemo(
     () => bookings.filter((item) => item.status !== "cancelled"),
@@ -141,7 +162,7 @@ function Home() {
         ...bookings.map((item) => item.createdAt),
         ...reviews.map((item) => item.createdAt),
       ]
-        .filter(Boolean)
+        .filter((date): date is string => Boolean(date))
         .sort()
         .at(-1),
     [places, reports, bookings, reviews],
@@ -158,6 +179,13 @@ function Home() {
   const showPlaces = feed === "all" || feed === "places";
   const showServices = feed === "all" || feed === "services";
   const showActivity = feed === "all" || feed === "activity";
+  const featuredEvents = EVENTS.map((event) => ({
+    event,
+    status: getEventStatus(event, eventDate),
+  }))
+    .filter(({ status }) => status === "today" || status === "upcoming")
+    .slice(0, 6);
+  const eventLocale = lang === "ary" ? "ar-MA" : lang === "zgh" ? "fr" : lang;
 
   if (view === "account") {
     return (
@@ -265,6 +293,36 @@ function Home() {
         </section>
       )}
 
+      {feed === "all" && featuredEvents.length > 0 && (
+        <section className="card space-y-3" aria-labelledby="events-home-h">
+          <div className="flex items-center justify-between gap-2">
+            <h2 id="events-home-h" className="h2">
+              {t("events_title")}
+            </h2>
+            <Link to="/events" className="pill">
+              {t("events_open")}
+            </Link>
+          </div>
+          <div className="home-carousel">
+            {featuredEvents.map(({ event, status }) => (
+              <Link
+                key={event.id}
+                to="/events"
+                className="card home-place-card !min-w-[min(78vw,17rem)]"
+              >
+                <span className="font-semibold">{event.title}</span>
+                <span className="text-sm text-ink-2">
+                  {getEventDateLabel(event, eventLocale, t("events_autumn"))}
+                </span>
+                <span className="pill w-fit">
+                  {t(status === "today" ? "events_today" : "events_soon")}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       {showPlaces && (
         <section aria-labelledby="place-h" className="card space-y-3">
           <div className="flex items-center justify-between gap-2">
@@ -300,7 +358,9 @@ function Home() {
                 >
                   <BadgeCheck className="size-5 text-primary" aria-hidden />
                   <span className="font-semibold">{item.name}</span>
-                  <span className="text-sm text-ink-2">{t(`d_${item.district}`)}</span>
+                  {item.district && (
+                    <span className="text-sm text-ink-2">{t(`d_${item.district}`)}</span>
+                  )}
                   <StatusBadge
                     status={item.status}
                     date={item.status === "to_confirm" ? placeReport?.date : item.verifiedAt}

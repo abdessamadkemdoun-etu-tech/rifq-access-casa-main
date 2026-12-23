@@ -15,12 +15,19 @@ import type { Obstacle } from "@/lib/rifq/types";
 const MAX_PHOTO_BYTES = 400_000; // larger photos keep only their name + description
 
 export const Route = createFileRoute("/report")({
-  validateSearch: (s: Record<string, unknown>): { place?: string } => {
+  validateSearch: (s: Record<string, unknown>): { place?: string; placeName?: string } => {
     const v = s["place"];
-    return typeof v === "string" && v ? { place: v } : {};
+    const n = s["placeName"];
+    return {
+      ...(typeof v === "string" && v ? { place: v } : {}),
+      ...(typeof n === "string" && n.length <= 120 ? { placeName: n } : {}),
+    };
   },
   head: () =>
-    seo("Signaler un obstacle — RIFQ", "Signalez une rampe endommagée, un ascenseur en panne ou un trottoir obstrué à Casablanca."),
+    seo(
+      "Signaler un obstacle — RIFQ",
+      "Signalez une rampe endommagée, un ascenseur en panne ou un trottoir obstrué à Casablanca.",
+    ),
   component: ReportPage,
 });
 
@@ -29,7 +36,13 @@ function ReportPage() {
   const ui = useUi();
   const search = Route.useSearch();
   const known = getDb().places.some((p) => p.id === search.place);
-  const [where, setWhere] = useState(known && search.place ? search.place : "street");
+  const externalPlace =
+    search.place && search.placeName && /^osm-(node|way|relation)-\d+$/.test(search.place)
+      ? { id: search.place, label: search.placeName }
+      : undefined;
+  const [where, setWhere] = useState(
+    search.place && (known || externalPlace) ? search.place : "street",
+  );
   const [type, setType] = useState<Obstacle | null>(null);
   const [description, setDescription] = useState("");
   const [photo, setPhoto] = useState<{ name: string; data?: string } | null>(null);
@@ -49,7 +62,12 @@ function ReportPage() {
       return;
     }
     const reader = new FileReader();
-    reader.onload = () => setPhoto(typeof reader.result === "string" ? { name: file.name, data: reader.result } : { name: file.name });
+    reader.onload = () =>
+      setPhoto(
+        typeof reader.result === "string"
+          ? { name: file.name, data: reader.result }
+          : { name: file.name },
+      );
     reader.onerror = () => setPhoto({ name: file.name });
     reader.readAsDataURL(file);
   };
@@ -119,7 +137,16 @@ function ReportPage() {
           )}
         </div>
         <Field label={t("rp_where")}>
-          {(f) => <PlaceSelect id={f.id} value={where} onChange={setWhere} street describedBy={f["aria-describedby"]} />}
+          {(f) => (
+            <PlaceSelect
+              id={f.id}
+              value={where}
+              onChange={setWhere}
+              street
+              {...(externalPlace ? { externalPlace } : {})}
+              describedBy={f["aria-describedby"]}
+            />
+          )}
         </Field>
         <RadioCards<Obstacle>
           legend={t("rp_type")}
@@ -128,16 +155,40 @@ function ReportPage() {
           error={has("type") ? t("err_type") : null}
           options={OBSTACLES.map((o) => ({ value: o, label: t(`ob_${o}`) }))}
         />
-        <Field label={t("rp_desc")} hint={t("rp_desc_h")} error={has("description") ? t("err_desc") : null}>
-          {(f) => <textarea {...f} rows={4} className="field" value={description} onChange={(e) => setDescription(e.target.value)} />}
+        <Field
+          label={t("rp_desc")}
+          hint={t("rp_desc_h")}
+          error={has("description") ? t("err_desc") : null}
+        >
+          {(f) => (
+            <textarea
+              {...f}
+              rows={4}
+              className="field"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          )}
         </Field>
         <Field label={t("rp_photo")} hint={t("rp_photo_h")}>
           {(f) => <input {...f} type="file" accept="image/*" className="field" onChange={onFile} />}
         </Field>
         {photo && !photo.data && <p className="text-sm text-ink-2">{t("rp_big")}</p>}
         {photo && (
-          <Field label={t("rp_alt")} hint={t("rp_alt_h")} error={has("photoAlt") ? t("err_alt") : null}>
-            {(f) => <input {...f} type="text" className="field" value={photoAlt} onChange={(e) => setPhotoAlt(e.target.value)} />}
+          <Field
+            label={t("rp_alt")}
+            hint={t("rp_alt_h")}
+            error={has("photoAlt") ? t("err_alt") : null}
+          >
+            {(f) => (
+              <input
+                {...f}
+                type="text"
+                className="field"
+                value={photoAlt}
+                onChange={(e) => setPhotoAlt(e.target.value)}
+              />
+            )}
           </Field>
         )}
         <Btn type="submit" variant="primary" className="w-full">

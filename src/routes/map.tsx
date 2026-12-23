@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Info, Search, SlidersHorizontal } from "lucide-react";
+import { Info, LoaderCircle, Search, SlidersHorizontal } from "lucide-react";
 import {
   Suspense,
   lazy,
@@ -20,9 +20,10 @@ import { useA11y } from "@/lib/rifq/a11y";
 import { CATS, CRITS, DISTRICTS, STATUSES } from "@/lib/rifq/data";
 import { useT } from "@/lib/rifq/i18n";
 import { filterPlaces } from "@/lib/rifq/logic";
+import { searchCasablancaOSM, type OSMCategory } from "@/lib/rifq/osm";
 import { seo } from "@/lib/rifq/seo";
 import { useDb } from "@/lib/rifq/store";
-import type { Crit } from "@/lib/rifq/types";
+import type { Crit, Place } from "@/lib/rifq/types";
 
 const PlaceMap = lazy(() => import("@/components/rifq/PlaceMap"));
 
@@ -35,8 +36,22 @@ interface MapSearch {
   district?: string;
   profile?: "1";
   place?: string;
+  area?: OSMCategory;
 }
 type Patch = { [K in keyof MapSearch]?: MapSearch[K] | undefined };
+
+const LEGACY_PLACE_CATEGORIES: Record<Place["cat"], OSMCategory> = {
+  health: "health",
+  transport: "transit",
+  food: "food",
+  shop: "shopping",
+  admin: "admin",
+  culture: "culture",
+};
+
+function placeCategory(place: Place): OSMCategory {
+  return place.discoverCategory ?? LEGACY_PLACE_CATEGORIES[place.cat];
+}
 
 export const Route = createFileRoute("/map")({
   validateSearch: (s: Record<string, unknown>): MapSearch => {
@@ -47,6 +62,18 @@ export const Route = createFileRoute("/map")({
     };
     if (s["view"] === "list") out.view = "list";
     if (str("profile") === "1") out.profile = "1";
+    if (
+      s["area"] === "health" ||
+      s["area"] === "parks" ||
+      s["area"] === "transit" ||
+      s["area"] === "food" ||
+      s["area"] === "culture" ||
+      s["area"] === "admin" ||
+      s["area"] === "shopping" ||
+      s["area"] === "hotels" ||
+      s["area"] === "mosques"
+    )
+      out.area = s["area"];
     for (const k of ["q", "cat", "rel", "crit", "district", "place"] as const) {
       const v = str(k);
       if (v) out[k] = v;
@@ -69,9 +96,12 @@ function MapPage() {
   const mobility = useDb("profile");
   const { reduceMotion } = useA11y();
   const [showFilters, setShowFilters] = useState(false);
+  const [livePlaces, setLivePlaces] = useState<typeof places>([]);
+  const [liveState, setLiveState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const panel = useRef<HTMLDivElement>(null);
 
   const [query, setQuery] = useState(search.q ?? "");
+  const area: OSMCategory = search.area ?? "all";
   const set = useCallback(
     (patch: Patch) =>
       void navigate({
@@ -93,6 +123,36 @@ function MapPage() {
     return () => window.clearTimeout(timer);
   }, [query, search.q, set]);
 
+  useEffect(() => {
+    if (area === "all" && !search.q) {
+      setLivePlaces([]);
+      setLiveState("idle");
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      setLiveState("loading");
+      void searchCasablancaOSM(area, search.q ?? "", controller.signal)
+        .then((found) => {
+          if (!controller.signal.aborted) {
+            setLivePlaces(found);
+            setLiveState("ready");
+          }
+        })
+        .catch((error: unknown) => {
+          if (controller.signal.aborted) return;
+          console.error("[RIFQ OpenStreetMap search]", error);
+          setLivePlaces([]);
+          setLiveState("error");
+        });
+    }, 750);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [area, search.q]);
+
   const crit = useMemo(
     () => (search.crit ?? "").split(",").filter((c): c is Crit => CRITS.some((x) => x === c)),
     [search.crit],
@@ -108,11 +168,20 @@ function MapPage() {
     }),
     [search.q, search.cat, search.rel, search.district, search.profile, crit, mobility],
   );
+  const allPlaces = useMemo(() => {
+    const ids = new Set(places.map((place) => place.id));
+    return [...places, ...livePlaces.filter((place) => !ids.has(place.id))];
+  }, [places, livePlaces]);
   const results = useMemo(
-    () => filterPlaces(places, filters, mobility),
-    [places, filters, mobility],
+    () =>
+      filterPlaces(
+        allPlaces.filter((place) => area === "all" || placeCategory(place) === area),
+        filters,
+        mobility,
+      ),
+    [allPlaces, filters, mobility, area],
   );
-  const active = places.find((p) => p.id === search.place);
+  const active = allPlaces.find((p) => p.id === search.place);
   const list = search.view === "list";
   const activeCount =
     crit.length +
@@ -127,7 +196,9 @@ function MapPage() {
   return (
     <Page title={t("map_title")}>
       <Banner tone="alert" icon={<Info />}>
-        {t("example_data_banner")}
+        <p>{t("example_data_banner")}</p>
+        <p className="mt-1 font-semibold">{t("places_osm_notice")}</p>
+        <p className="mt-1">{t("places_sources")}</p>
       </Banner>
 
       <div className="relative">
@@ -168,6 +239,48 @@ function MapPage() {
           {activeCount > 0 && ` (${activeCount})`}
         </Btn>
       </div>
+
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t("places_filter_all")}>
+        {(
+          [
+            "all",
+            "health",
+            "parks",
+            "transit",
+            "food",
+            "culture",
+            "admin",
+            "shopping",
+            "hotels",
+            "mosques",
+          ] as const
+        ).map((category) => (
+          <Chip
+            key={category}
+            pressed={area === category}
+            onClick={() => set({ area: category === "all" ? undefined : category })}
+          >
+            {t(`places_filter_${category}`)}
+          </Chip>
+        ))}
+      </div>
+
+      {liveState === "loading" && (
+        <p role="status" className="flex items-center gap-2 text-sm text-ink-2">
+          <LoaderCircle className="size-4 animate-spin" aria-hidden />
+          {t("places_loading")}
+        </p>
+      )}
+      {liveState === "error" && (
+        <Banner tone="alert" icon={<Info />}>
+          {t("places_offline")}
+        </Banner>
+      )}
+      {area === "transit" && (
+        <Banner tone="info" icon={<Info />}>
+          {t("places_transit_note")}
+        </Banner>
+      )}
 
       {showFilters && (
         <div
@@ -244,6 +357,7 @@ function MapPage() {
                 district: undefined,
                 profile: undefined,
                 q: undefined,
+                area: undefined,
               })
             }
           >
@@ -253,7 +367,7 @@ function MapPage() {
       )}
 
       <p role="status" className="font-medium">
-        {t("results_n", { n: results.length })}
+        {t("places_count", { n: results.length })}
       </p>
 
       {list ? (

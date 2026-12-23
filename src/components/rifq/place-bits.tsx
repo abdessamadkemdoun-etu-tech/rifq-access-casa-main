@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { useT } from "@/lib/rifq/i18n";
+import { placeCategoryLabel } from "@/lib/rifq/place-label";
 import type { Cat, Place, Status } from "@/lib/rifq/types";
 import { cn } from "@/lib/utils";
 
@@ -103,8 +104,12 @@ export const PlaceCard = memo(function PlaceCard({
       <span className="min-w-0 flex-1">
         <span className="block font-semibold">{place.name}</span>
         <span className="block text-sm text-ink-2">
-          {t(`cat_${place.cat}`)} · {t(`d_${place.district}`)}
+          {placeCategoryLabel(place, t)}
+          {place.district ? ` · ${t(`d_${place.district}`)}` : ` · ${place.address}`}
         </span>
+        {place.source === "osm" && (
+          <span className="pill mt-1 !min-h-0 text-xs">{t("places_osm_notice")}</span>
+        )}
         <StatusBadge status={place.status} date={place.verifiedAt} />
       </span>
       <ChevronRight className="size-5 shrink-0 text-ink-2 rtl:rotate-180" aria-hidden />

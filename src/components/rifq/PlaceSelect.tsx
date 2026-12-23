@@ -1,4 +1,10 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useT } from "@/lib/rifq/i18n";
 import { useDb } from "@/lib/rifq/store";
 
@@ -8,6 +14,7 @@ export function PlaceSelect({
   value,
   onChange,
   street = false,
+  externalPlace,
   describedBy,
   invalid = false,
 }: {
@@ -15,6 +22,7 @@ export function PlaceSelect({
   value: string;
   onChange: (v: string) => void;
   street?: boolean;
+  externalPlace?: { id: string; label: string };
   describedBy?: string | undefined;
   invalid?: boolean;
 }) {
@@ -32,6 +40,11 @@ export function PlaceSelect({
         <SelectValue placeholder={t("pick_place")} />
       </SelectTrigger>
       <SelectContent className="max-w-[min(24rem,92vw)] rounded-2xl border-line">
+        {externalPlace && (
+          <SelectItem value={externalPlace.id} className={item}>
+            {externalPlace.label} · {t("places_osm_notice")}
+          </SelectItem>
+        )}
         {street && (
           <SelectItem value="street" className={item}>
             {t("street_obstacle")}
@@ -39,7 +52,8 @@ export function PlaceSelect({
         )}
         {places.map((p) => (
           <SelectItem key={p.id} value={p.id} className={item}>
-            {p.name} · {t(`d_${p.district}`)}
+            {p.name}
+            {p.district ? ` · ${t(`d_${p.district}`)}` : ""}
           </SelectItem>
         ))}
       </SelectContent>

@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 
 import { supabase, supabaseConfigError } from "@/lib/supabase";
 
+import { CASABLANCA_SEED_PLACES } from "./casablanca";
 import { seedPlaces, seedPosts, seedReports } from "./data";
 import { moderate, submitReport, type ModAction } from "./logic";
 import type {
@@ -153,7 +154,7 @@ function load(): void {
     }
   }
   next.settings = { ...defaults().settings, ...next.settings };
-  next.places = normalizeLegacyPlaceExamples(next.places);
+  next.places = includeCasablancaLandmarks(normalizeLegacyPlaceExamples(next.places));
   db = next;
   write("places", next.places);
 }
@@ -185,6 +186,11 @@ function normalizeLegacyPlaceExamples(places: Place[]): Place[] {
   });
 }
 
+function includeCasablancaLandmarks(places: Place[]): Place[] {
+  const placeIds = new Set(places.map((place) => place.id));
+  return [...places, ...CASABLANCA_SEED_PLACES.filter((place) => !placeIds.has(place.id))];
+}
+
 function listFor(key: CloudKey, value: DB[CloudKey]): CloudRecord[] {
   switch (key) {
     case "places":
@@ -205,7 +211,10 @@ function listFor(key: CloudKey, value: DB[CloudKey]): CloudRecord[] {
 }
 
 function applyCloudValue(key: CloudKey, value: CloudArray): void {
-  const safeValue = key === "places" ? normalizeLegacyPlaceExamples(value as Place[]) : value;
+  const safeValue =
+    key === "places"
+      ? includeCasablancaLandmarks(normalizeLegacyPlaceExamples(value as Place[]))
+      : value;
   db = { ...db, [key]: safeValue } as DB;
   write(key, safeValue);
   listeners.forEach((listener) => listener());

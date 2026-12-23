@@ -16,6 +16,7 @@ import { useState, type FormEvent } from "react";
 
 import { CRITS } from "@/lib/rifq/data";
 import { useT } from "@/lib/rifq/i18n";
+import { placeCategoryLabel } from "@/lib/rifq/place-label";
 import { setDb, today, toggleFavorite, uid, useDb } from "@/lib/rifq/store";
 import type { CritVal, Place } from "@/lib/rifq/types";
 
@@ -99,7 +100,8 @@ export function PlaceSheet({ place }: { place: Place }) {
         <PlaceThumb cat={place.cat} className="size-16" />
         <div className="min-w-0 text-sm text-ink-2">
           <p>
-            {t(`cat_${place.cat}`)} · {t(`d_${place.district}`)}
+            {placeCategoryLabel(place, t)}
+            {place.district ? ` · ${t(`d_${place.district}`)}` : ""}
           </p>
           <p>{place.address}</p>
         </div>
@@ -117,7 +119,16 @@ export function PlaceSheet({ place }: { place: Place }) {
         <p className="text-ink-2">{t("example_data_short")}</p>
       </Banner>
 
-      <p>{t(`note_${place.note}`)}</p>
+      <p>{place.accessibilityNote ? t(place.accessibilityNote) : t(`note_${place.note}`)}</p>
+      {place.featureKey && (
+        <p className="pill w-fit max-w-full whitespace-normal">{t(place.featureKey)}</p>
+      )}
+      {place.source === "osm" && (
+        <Banner tone="alert" icon={<TriangleAlert />}>
+          <p className="font-semibold">{t("places_osm_notice")}</p>
+          <p>{t("places_sources")}</p>
+        </Banner>
+      )}
 
       <section aria-labelledby="crit-h" className="space-y-2">
         <h3 id="crit-h" className="h3">
@@ -155,7 +166,16 @@ export function PlaceSheet({ place }: { place: Place }) {
           <Heart className={fav ? "fill-current" : ""} aria-hidden />
           {t(fav ? "fav_remove" : "fav_add")}
         </Btn>
-        <Link to="/report" search={{ place: place.id }} className="btn btn-secondary">
+        <Link
+          to="/report"
+          search={{
+            place: place.id,
+            ...(place.source === "osm" && place.reportLabel
+              ? { placeName: place.reportLabel }
+              : {}),
+          }}
+          className="btn btn-secondary"
+        >
           <TriangleAlert aria-hidden />
           {t("report_obstacle")}
         </Link>
@@ -167,18 +187,29 @@ export function PlaceSheet({ place }: { place: Place }) {
           <Share2 aria-hidden />
           {t("share_place")}
         </Btn>
-        <a
-          className="btn btn-secondary"
-          href={`https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Navigation aria-hidden />
-          {t("itinerary")}
-          <ExternalLink aria-hidden />
-          <span className="sr-only">{t("external")}</span>
-        </a>
+        {place.lat !== undefined && place.lng !== undefined && (
+          <a
+            className="btn btn-secondary"
+            href={`https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Navigation aria-hidden />
+            {t("itinerary")}
+            <ExternalLink aria-hidden />
+            <span className="sr-only">{t("external")}</span>
+          </a>
+        )}
       </div>
+
+      <Link
+        to="/"
+        search={{ view: "transport" }}
+        className="card flex flex-wrap items-center justify-between gap-2 !p-3"
+      >
+        <span className="font-semibold">{t("event_trip")}</span>
+        <span className="text-sm text-ink-2">{t("transport_price_line")}</span>
+      </Link>
 
       {alerts.length > 0 && (
         <section aria-labelledby="alerts-h" className="space-y-2">
@@ -202,12 +233,14 @@ export function PlaceSheet({ place }: { place: Place }) {
           {t("record_history")}
         </h3>
         <ol className="space-y-2">
-          <li className="card !rounded-2xl !p-3">
-            <p className="font-medium">{t("place_last_checked")}</p>
-            <time className="text-sm text-ink-2" dateTime={place.verifiedAt}>
-              {place.verifiedAt}
-            </time>
-          </li>
+          {place.verifiedAt && (
+            <li className="card !rounded-2xl !p-3">
+              <p className="font-medium">{t("place_last_checked")}</p>
+              <time className="text-sm text-ink-2" dateTime={place.verifiedAt}>
+                {place.verifiedAt}
+              </time>
+            </li>
+          )}
           {history.map((event) => (
             <li key={event.id} className="card !rounded-2xl !p-3">
               <p className="font-medium">{event.label}</p>

@@ -48,6 +48,7 @@ const LINKS: { to: To; icon: LucideIcon; label: Key }[][] = [
   ],
 ];
 const LINKS_END: { to: To; icon: LucideIcon; label: Key }[] = [
+  { to: "/events", icon: CalendarCheck, label: "events_title" },
   { to: "/help", icon: CircleHelp, label: "dr_help" },
   { to: "/about", icon: Info, label: "dr_about" },
 ];
