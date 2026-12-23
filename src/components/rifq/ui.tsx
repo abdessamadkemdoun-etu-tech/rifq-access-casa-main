@@ -250,7 +250,7 @@ export function Stars({ value }: { value: number }) {
       {[1, 2, 3, 4, 5].map((n) => (
         <Star
           key={n}
-          className={cn("size-4", n <= value ? "fill-current text-alert" : "text-ink-2")}
+          className={cn("size-4", n <= value ? "premium-star" : "text-ink-2")}
           aria-hidden
         />
       ))}

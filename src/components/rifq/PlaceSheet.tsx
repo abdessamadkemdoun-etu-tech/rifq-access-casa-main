@@ -243,7 +243,7 @@ export function PlaceSheet({ place }: { place: Place }) {
             options={[1, 2, 3, 4, 5].map((n) => ({
               value: n,
               label: String(n),
-              icon: <Star aria-hidden />,
+              icon: <Star className="text-alert" aria-hidden />,
             }))}
           />
           <Field label={t("review_text")}>

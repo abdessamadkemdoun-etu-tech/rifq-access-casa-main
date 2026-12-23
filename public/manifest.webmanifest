@@ -6,8 +6,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#F4F7F4",
-  "theme_color": "#1F5E43",
+  "background_color": "#F8FAF6",
+  "theme_color": "#0B3D2E",
   "icons": [
     { "src": "/rifq-app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
     { "src": "/rifq-app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }

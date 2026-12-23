@@ -177,6 +177,8 @@ function Home() {
   return (
     <div className="space-y-4 pt-4">
       <h1 className="sr-only">RIFQ — {t("slogan")}</h1>
+      <div className="brand-accent-bar mx-auto w-20" aria-hidden />
+      <p className="text-center text-sm text-ink-2">{t("slogan")}</p>
       <Segmented
         label={t("home_feed")}
         value={feed}
@@ -189,7 +191,7 @@ function Home() {
         ]}
       />
       <span className="pill">
-        <MapPin aria-hidden />
+        <MapPin className="text-alert" aria-hidden />
         Casablanca · Maârif / Gautier
       </span>
       <Link to="/assistant" className="btn btn-secondary w-full !justify-start">
@@ -252,7 +254,7 @@ function Home() {
           </h2>
           <div className="grid grid-cols-2 gap-2">
             <Link to="/map" className="card flex min-h-20 items-center gap-2 !p-3">
-              <MapPin aria-hidden />
+              <MapPin className="text-alert" aria-hidden />
               <span>{t("explore_map")}</span>
             </Link>
             <Link to="/bookings" className="card flex min-h-20 items-center gap-2 !p-3">

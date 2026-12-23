@@ -25,6 +25,7 @@ import { resetAll, setDb, useDb } from "@/lib/rifq/store";
 
 import { Modal } from "./Modal";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { RifqIcon } from "./RifqLogo";
 import { Segmented } from "./ui";
 import { useUi } from "./ui-context";
 
@@ -69,6 +70,13 @@ export function Drawer({ open, onClose }: { open: boolean; onClose: () => void }
   return (
     <Modal open={open} onClose={onClose} title={t("menu")} side="end">
       <div className="space-y-4 pb-4">
+        <div className="card flex min-w-0 items-center gap-3">
+          <RifqIcon className="size-12" />
+          <div className="min-w-0">
+            <p className="font-display text-xl font-bold leading-tight">RIFQ</p>
+            <p className="text-sm text-ink-2">{t("slogan")}</p>
+          </div>
+        </div>
         <div className="card flex items-center gap-3">
           <span className="grid size-12 shrink-0 place-items-center rounded-full bg-surface-2">
             <User className="size-6" aria-hidden />

@@ -354,7 +354,7 @@ function App({ children }: { children: ReactNode }) {
                   role="status"
                   className="glass bar island-enter absolute inset-x-3 top-2 z-40 flex flex-wrap items-center gap-1 rounded-[1.75rem] border border-line p-2 shadow-lg"
                 >
-                  <MapPin className="ms-2 size-5 shrink-0 text-primary" aria-hidden />
+                  <MapPin className="ms-2 size-5 shrink-0 text-alert" aria-hidden />
                   <p className="min-w-[8rem] flex-1 text-sm font-medium">{t("isl_text")}</p>
                   <Link
                     to="/map"

@@ -23,7 +23,7 @@ const MOBILITY: { id: Mobility; label: string }[] = [
   { id: "stroller", label: "Poussette" },
   { id: "other", label: "Autre besoin" },
 ];
-const AVATAR_COLORS = ["#23395B", "#426A8C", "#C7A76C", "#6B7280"];
+const AVATAR_COLORS = ["#0B3D2E", "#1B7F5A", "#A7D7B5", "#D4AF37"];
 const DATA_ARRAYS = [
   "places",
   "reports",
@@ -337,6 +337,9 @@ export function AccountPage() {
                 value={draft.avatarColor}
                 onChange={(event) => setDraft({ ...draft, avatarColor: event.target.value })}
               >
+                {!AVATAR_COLORS.includes(draft.avatarColor) && (
+                  <option value={draft.avatarColor}>{draft.avatarColor}</option>
+                )}
                 {AVATAR_COLORS.map((color) => (
                   <option key={color} value={color}>
                     {color}
