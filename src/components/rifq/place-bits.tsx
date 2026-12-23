@@ -43,20 +43,36 @@ export function StatusBadge({
   status,
   date,
   reported = false,
+  source,
 }: {
   status: Status;
   date?: string | undefined;
   reported?: boolean;
+  source?: "seed" | "osm" | undefined;
 }) {
   const { t, lang } = useT();
   const Icon = STATUS_ICON[status];
   const locale = lang === "ary" ? "ar-MA" : lang;
+  const label = source === "osm"
+    ? t("osm_verified")
+    : reported
+      ? t("st_reported")
+      : status === "verified"
+        ? t("accessibility_verified")
+        : t(`st_${status}`);
   return (
     <span
-      className={cn("inline-flex items-center gap-1 text-sm font-semibold", STATUS_TONE[status])}
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold",
+        source === "osm"
+          ? "bg-[#A7D7B5] text-[#0A2E24]"
+          : status === "verified"
+            ? "bg-[#1B7F5A] text-white"
+            : "bg-[var(--glass-card)] text-ink",
+      )}
     >
-      <Icon className="size-4 shrink-0" aria-hidden />
-      {t(reported ? "st_reported" : `st_${status}`)}
+      <Icon className="size-3.5 shrink-0" aria-hidden />
+      {label}
       {date && (
         <time className="font-normal text-ink-2" dateTime={date}>
           ·{" "}
@@ -108,9 +124,17 @@ export const PlaceCard = memo(function PlaceCard({
           {place.district ? ` · ${t(`d_${place.district}`)}` : ` · ${place.address}`}
         </span>
         {place.source === "osm" && (
-          <span className="pill mt-1 !min-h-0 text-xs">{t("places_osm_notice")}</span>
+          <span className="mt-1 inline-flex rounded-full bg-[#A7D7B5] px-2.5 py-1 text-xs font-semibold text-[#0A2E24]">
+            {t("osm_verified")}
+          </span>
         )}
-        <StatusBadge status={place.status} date={place.verifiedAt} />
+        {place.accessibilityNote === "place_access_closed" ? (
+          <span className="mt-1 inline-flex text-xs font-semibold text-ink-2">
+            {t("place_access_closed")}
+          </span>
+        ) : (
+          <StatusBadge status={place.status} date={place.verifiedAt} source={place.source} />
+        )}
       </span>
       <ChevronRight className="size-5 shrink-0 text-ink-2 rtl:rotate-180" aria-hidden />
     </>

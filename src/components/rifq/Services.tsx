@@ -224,7 +224,7 @@ function Sign() {
               service="sign"
               name={p.name}
               sub={`${p.langs} · ${t("assoc_valid")}`}
-              price={tab === "video" ? p.price - 50 : p.price}
+              price={p.price}
               unit={t("per_hour")}
               extra={t(tab === "video" ? "tab_video" : "tab_inperson")}
             />
@@ -236,14 +236,14 @@ function Sign() {
             service="sign"
             name={t("sign_b2b_1")}
             sub={t("sign_b2b_1p")}
-            price={1200}
+            price={480}
             extra="B2B"
           />
           <Offer
             service="sign"
             name={t("sign_b2b_2")}
             sub={t("sign_b2b_2p")}
-            price={3500}
+            price={1400}
             extra="B2B"
           />
         </ul>
@@ -469,7 +469,7 @@ function Care() {
             name={a.name}
             sub={a.needs.map((n) => t(`need_${n}`)).join(" · ")}
             price={a.price}
-            unit={t("per_hour")}
+            unit={t(a.needs.includes("home") ? "per_day" : "per_hour")}
           >
             <div>
               <p className="text-sm font-semibold">{t("comp_h")}</p>
@@ -609,10 +609,10 @@ function Transport() {
       <ul className="space-y-3">
         {OPERATORS.map((o) => (
           <Offer
-            key={o.name}
+            key={o.nameKey}
             service="transport"
-            name={o.name}
-            sub={t("certified")}
+            name={t(o.nameKey)}
+            sub={o.price === null ? t("tr_custom_quote") : t("certified")}
             price={o.price}
             guard={guard}
             extra={[`${name(from)} → ${name(to)}`, ...adapt.map((k) => t(k))].join(" · ")}

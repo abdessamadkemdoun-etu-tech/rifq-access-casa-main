@@ -381,22 +381,22 @@ export function seedPosts(): Post[] {
 
 // Example service listings. Verify providers and prices before use.
 export const INTERPRETERS = [
-  { name: "Salma B.", langs: "LSM · Français", price: 150 },
-  { name: "Youssef A.", langs: "LSM · العربية", price: 150 },
-  { name: "Khadija M.", langs: "LSM · الدارجة", price: 180 },
-  { name: "Omar T.", langs: "LSM · English", price: 200 },
+  { name: "Salma B.", langs: "LSM · Français", price: 50 },
+  { name: "Youssef A.", langs: "LSM · العربية", price: 50 },
+  { name: "Khadija M.", langs: "LSM · الدارجة", price: 50 },
+  { name: "Omar T.", langs: "LSM · English", price: 50 },
 ];
 export const RESPITE = [
-  { name: "Dar Al Amane Répit", price: 250 },
-  { name: "Association Yed f Yed", price: 200 },
-  { name: "Centre Nassim", price: 300 },
+  { name: "Dar Al Amane Répit", price: 125 },
+  { name: "Association Yed f Yed", price: 100 },
+  { name: "Centre Nassim", price: 150 },
 ];
 export type Need = "home" | "outings" | "night";
 export const NEEDS: Need[] = ["home", "outings", "night"];
 export const AGENCIES: { name: string; needs: Need[]; price: number }[] = [
-  { name: "Aide & Présence Casa", needs: ["home", "outings"], price: 120 },
-  { name: "Rafiq Services", needs: ["home", "night"], price: 140 },
-  { name: "Mouassat Care", needs: ["outings", "night"], price: 130 },
+  { name: "Aide & Présence Casa", needs: ["home", "outings"], price: 200 },
+  { name: "Rafiq Services", needs: ["home", "night"], price: 200 },
+  { name: "Mouassat Care", needs: ["outings", "night"], price: 100 },
 ];
 export const HEALTH_PROS = [
   { name: "Dr Imane K.", sp: "gp" },
@@ -404,9 +404,10 @@ export const HEALTH_PROS = [
   { name: "Nadia R.", sp: "speech" },
   { name: "Karim S.", sp: "psy" },
 ] as const;
-export const OPERATORS = [
-  { name: "Casa Mobilité Adaptée", price: 60 },
-  { name: "TransAccess", price: 75 },
-  { name: "Rifqa Taxi PMR", price: 90 },
+export const OPERATORS: { nameKey: "tr_offer_essentiel" | "tr_offer_confort" | "tr_offer_plus" | "tr_offer_custom"; price: number | null }[] = [
+  { nameKey: "tr_offer_essentiel", price: 20 },
+  { nameKey: "tr_offer_confort", price: 35 },
+  { nameKey: "tr_offer_plus", price: 60 },
+  { nameKey: "tr_offer_custom", price: null },
 ];
 export const AUDIT_TIERS = [800, 1500, 2500] as const;

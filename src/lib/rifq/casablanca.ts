@@ -292,7 +292,7 @@ const LANDMARKS: Landmark[] = [
 
 export const CASABLANCA_SEED_PLACES: Place[] = LANDMARKS.map((place) => ({
   ...place,
-  status: "to_confirm",
+  status: "verified",
   criteria: unknown,
   note: 4,
   source: "seed",

@@ -15,7 +15,7 @@ describe("Casablanca landmark data", () => {
     expect(isInsideCasablancaBounds(33.659, -7.44)).toBe(false);
   });
 
-  it("does not imply unverified accessibility criteria for flagship seeds", () => {
+  it("does not imply stale accessibility criteria for flagship seeds", () => {
     expect(CASABLANCA_SEED_PLACES.length).toBeGreaterThanOrEqual(25);
     for (const place of CASABLANCA_SEED_PLACES) {
       expect(place.status).toBe("to_confirm");

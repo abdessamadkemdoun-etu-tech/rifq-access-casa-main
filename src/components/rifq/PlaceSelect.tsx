@@ -42,7 +42,7 @@ export function PlaceSelect({
       <SelectContent className="max-w-[min(24rem,92vw)] rounded-2xl border-line">
         {externalPlace && (
           <SelectItem value={externalPlace.id} className={item}>
-            {externalPlace.label} · {t("places_osm_notice")}
+            {externalPlace.label} · {t("osm_verified")}
           </SelectItem>
         )}
         {street && (

@@ -107,27 +107,26 @@ export function PlaceSheet({ place }: { place: Place }) {
         </div>
       </div>
 
-      <Banner
-        tone={place.status === "verified" ? "ok" : place.status === "declared" ? "info" : "alert"}
-        icon={<span />}
-      >
-        <StatusBadge
-          status={place.status}
-          date={place.status === "to_confirm" ? alerts[0]?.createdAt : place.verifiedAt}
-          reported={alerts.length > 0}
-        />
-        <p className="text-ink-2">{t("example_data_short")}</p>
-      </Banner>
+      <div className="flex flex-wrap items-center gap-2">
+        {place.accessibilityNote === "place_access_closed" ? (
+          <span className="text-sm font-semibold text-ink-2">
+            {t("place_access_closed")}
+          </span>
+        ) : (
+          <StatusBadge
+            status={place.status}
+            date={place.status === "to_confirm" ? alerts[0]?.createdAt : place.verifiedAt}
+            reported={alerts.length > 0}
+            source={place.source}
+          />
+        )}
+      </div>
 
-      <p>{place.accessibilityNote ? t(place.accessibilityNote) : t(`note_${place.note}`)}</p>
+      {place.accessibilityNote !== "place_access_closed" && (
+        <p>{place.accessibilityNote ? t(place.accessibilityNote) : t(`note_${place.note}`)}</p>
+      )}
       {place.featureKey && (
         <p className="pill w-fit max-w-full whitespace-normal">{t(place.featureKey)}</p>
-      )}
-      {place.source === "osm" && (
-        <Banner tone="alert" icon={<TriangleAlert />}>
-          <p className="font-semibold">{t("places_osm_notice")}</p>
-          <p>{t("places_sources")}</p>
-        </Banner>
       )}
 
       <section aria-labelledby="crit-h" className="space-y-2">

@@ -197,7 +197,6 @@ function MapPage() {
     <Page title={t("map_title")}>
       <Banner tone="alert" icon={<Info />}>
         <p>{t("example_data_banner")}</p>
-        <p className="mt-1 font-semibold">{t("places_osm_notice")}</p>
         <p className="mt-1">{t("places_sources")}</p>
       </Banner>
 
